@@ -150,9 +150,9 @@ const GLOW=glowTex();
 // ---- palettes ----
 const hx=h=>new THREE.Color(h);
 const PAL=[
- {name:'Velvet Sapphire',fog:hx(0x0e0c1f),a:hx(0x22d8ff),b:hx(0xb57cff),c:hx(0x7dd3fc),ja:hx(0x4f7cff),jb:hx(0x22e4ff),core:hx(0x6fe9ff)},
- {name:'Molten Orchid',fog:hx(0x190d20),a:hx(0xff4d6d),b:hx(0xffb347),c:hx(0xd36bff),ja:hx(0xff4d8d),jb:hx(0xffb347),core:hx(0xffb35c)},
- {name:'Aurora Abyss',fog:hx(0x0a1624),a:hx(0x2ef2c0),b:hx(0xff5cd1),c:hx(0x7af7ff),ja:hx(0x2ef2c0),jb:hx(0xd65cff),core:hx(0x5effd0)}];
+ {name:'Velvet Sapphire',fog:hx(0x0e0c1f),a:hx(0x22d8ff),b:hx(0xb57cff),c:hx(0x7dd3fc),ja:hx(0x4f7cff),jb:hx(0x22e4ff),core:hx(0xd8fbff)},
+ {name:'Molten Orchid',fog:hx(0x190d20),a:hx(0xff4d6d),b:hx(0xffb347),c:hx(0xd36bff),ja:hx(0xff4d8d),jb:hx(0xffb347),core:hx(0xffeed6)},
+ {name:'Aurora Abyss',fog:hx(0x0a1624),a:hx(0x2ef2c0),b:hx(0xff5cd1),c:hx(0x7af7ff),ja:hx(0x2ef2c0),jb:hx(0xd65cff),core:hx(0xe0fff4)}];
 const PA=new THREE.Color(),PB=new THREE.Color(),PC=new THREE.Color(),PF=new THREE.Color(),JA=new THREE.Color(),JB=new THREE.Color(),JC=new THREE.Color(),fogC=new THREE.Color();
 const ROSE=hx(0xff8a3d), LAVDIM=hx(0x4a3f78);
 function palette(ph,rainbow,t){ const i=Math.floor(ph)%3, j=(i+1)%3, k=smooth(0.7,1,ph-Math.floor(ph)); const p=PAL[i],q=PAL[j];
@@ -255,23 +255,20 @@ function icoIndexed(detail){ const g=new THREE.IcosahedronGeometry(1,detail); co
 const jGeo=icoIndexed(5), jPos=jGeo.attributes.position, NV=jPos.count, jBase=Float32Array.from(jPos.array);
 const JVS=['varying vec3 vN;','varying vec3 vV;','varying vec3 vP;','void main(){','vec4 mv=modelViewMatrix*vec4(position,1.0);','vN=normalize(normalMatrix*normal);','vV=normalize(-mv.xyz);','vP=position;','gl_Position=projectionMatrix*mv;','}'].join('\n');
 const JFS=['uniform vec3 uA;','uniform vec3 uB;','uniform vec3 uCore;','uniform float uT;','uniform float uGlow;','uniform float uDim;','uniform float uIri;','varying vec3 vN;','varying vec3 vV;','varying vec3 vP;',
- 'void main(){','vec3 N=normalize(vN); vec3 V=normalize(vV);','float ndv=clamp(dot(N,V),0.0,1.0);','float fr=pow(1.0-ndv,3.0);',
- 'vec3 base=mix(uA,uB,0.5+0.5*sin(vP.y*2.4+uT*1.1+vP.x*1.5));',
- 'vec3 iri=0.5+0.5*cos(6.2831*(fr*1.4+uT*0.09+vP.y*0.3+vec3(0.0,0.33,0.67)));',
- 'vec3 c=base*(0.1+0.22*ndv);','c+=uCore*min(uGlow,1.4)*pow(ndv,2.4)*0.28;','c=mix(c,iri*mix(base,vec3(1.0),0.3),fr*uIri*0.85);',
- 'vec3 L1=normalize(vec3(-0.45,0.8,0.55));','float sp=pow(max(dot(N,normalize(L1+V)),0.0),150.0)*2.4;','vec3 L2=normalize(vec3(0.6,-0.3,0.7));','float sp2=pow(max(dot(N,normalize(L2+V)),0.0),40.0)*0.35;',
- 'c+=vec3(sp+sp2);','c+=smoothstep(0.5,0.95,fr)*mix(uB,vec3(1.0),0.5)*1.15;','c+=fr*uB*0.3;','c*=1.0-0.4*uDim;','float a=clamp(0.3+0.62*fr+sp+0.18*uGlow*ndv,0.0,0.97);','gl_FragColor=vec4(c,a);','#include <colorspace_fragment>','}'].join('\n');
+ 'void main(){','vec3 N=normalize(vN); vec3 V=normalize(vV);','float ndv=clamp(dot(N,V),0.0,1.0);','float fr=pow(1.0-ndv,2.2);',
+ 'vec3 base=mix(uA,uB,0.5+0.5*sin(vP.y*2.2+uT*0.9+vP.x*1.3));',
+ 'vec3 iri=0.55+0.45*cos(6.2831*(fr*1.2+uT*0.07+vP.y*0.25+vec3(0.0,0.33,0.67)));','iri=mix(vec3(1.0),iri,0.6);',
+ 'vec3 c=base*(0.32+0.3*ndv);','c+=uCore*min(uGlow,1.2)*pow(ndv,1.6)*0.45;','c=mix(c,iri*mix(base,vec3(1.0),0.45),fr*uIri);',
+ 'vec3 L1=normalize(vec3(-0.45,0.8,0.55));','float sp=pow(max(dot(N,normalize(L1+V)),0.0),80.0)*1.6;','vec3 L2=normalize(vec3(0.6,-0.25,0.7));','float sp2=pow(max(dot(N,normalize(L2+V)),0.0),22.0)*0.22;',
+ 'c+=vec3(sp+sp2);','c+=fr*mix(uB,vec3(1.0),0.35)*0.75;','c*=1.0-0.35*uDim;','float a=clamp(0.42+0.5*fr+sp+0.22*uGlow*ndv,0.0,0.97);','gl_FragColor=vec4(c,a);','#include <colorspace_fragment>','}'].join('\n');
 const jU={uA:{value:new THREE.Color()},uB:{value:new THREE.Color()},uCore:{value:new THREE.Color()},uT:{value:0},uGlow:{value:0.5},uDim:{value:0},uIri:{value:0.8}};
 const jellyG=new THREE.Group(); jellyG.position.set(0,JY,-ZONE); camera.add(jellyG);
 const shellMesh=new THREE.Mesh(jGeo,new THREE.ShaderMaterial({uniforms:jU,vertexShader:JVS,fragmentShader:JFS,transparent:true,depthWrite:false})); shellMesh.frustumCulled=false; shellMesh.renderOrder=5; jellyG.add(shellMesh);
-const coreSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})); coreSpr.renderOrder=3; jellyG.add(coreSpr);
-const CVS=['uniform float uT;','uniform float uK;','varying vec3 vVp;','varying vec3 vP;','void main(){','vec3 p=position*(1.0+0.1*uK*sin(position.x*7.0+uT*5.0)*sin(position.y*6.0-uT*4.0));','vP=position;','vec4 mv=modelViewMatrix*vec4(p,1.0);','vVp=mv.xyz;','gl_Position=projectionMatrix*mv;','}'].join('\n');
-const CFS=['uniform vec3 uC;','uniform float uT;','uniform float uK;','varying vec3 vVp;','varying vec3 vP;','void main(){','vec3 N=normalize(cross(dFdx(vVp),dFdy(vVp)));','float ndv=abs(dot(N,normalize(-vVp)));',
- 'float band=0.5+0.5*sin(vP.y*13.0+uT*6.0+2.0*sin(vP.x*9.0+uT*3.0));','vec3 c=uC*(0.2+0.8*pow(ndv,1.4))*(0.5+0.7*band)*uK+vec3(1.0)*pow(ndv,10.0)*0.3*uK;','gl_FragColor=vec4(c,1.0);','#include <colorspace_fragment>','}'].join('\n');
-const coreU={uC:{value:new THREE.Color()},uT:{value:0},uK:{value:0.6}};
-const plasma=new THREE.Mesh(new THREE.IcosahedronGeometry(0.42,1),new THREE.ShaderMaterial({uniforms:coreU,vertexShader:CVS,fragmentShader:CFS,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})); plasma.renderOrder=4; plasma.frustumCulled=false; jellyG.add(plasma);
-const haloGeo=new THREE.TorusGeometry(1.52,0.02,6,160); { const hp=haloGeo.attributes.position, hc=new Float32Array(hp.count*3); for(let i=0;i<hp.count;i++){ let a=Math.atan2(hp.getY(i),hp.getX(i))/6.2831853; a=a<0?a+1:a; const f=(a*2)%1; const v=0.18+0.82*Math.pow(f,3); hc[3*i]=hc[3*i+1]=hc[3*i+2]=v; } haloGeo.setAttribute('color',new THREE.BufferAttribute(hc,3)); }
-const halo=new THREE.Mesh(haloGeo,new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})); halo.rotation.order='YXZ'; halo.renderOrder=6; halo.frustumCulled=false; jellyG.add(halo);
+const coreSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})); coreSpr.renderOrder=4; jellyG.add(coreSpr);
+const eyes=new THREE.InstancedMesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0x1e1b4b,fog:false}),2); eyes.renderOrder=6; eyes.frustumCulled=false; jellyG.add(eyes);
+const glints=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}),2); glints.renderOrder=7; glints.frustumCulled=false; jellyG.add(glints);
+eyes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); glints.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+const EYED=[new THREE.Vector3(-0.34,0.22,0.91).normalize(),new THREE.Vector3(0.34,0.22,0.91).normalize()];
 const J={s:0,sv:0,f:0,fv:0,g:1,gv:0,z:0,zv:0,inflate:0,coral:false,heat:0,glow:0.4,lean:0,leanV:0,eye:1,squintT:0,wideT:0,blinkAt:2.5,blinkT:0,tremble:0,starAmp:0,starSpin:0,charge:0,deflate:0,breath:0,sx:1,sy:1,sz:1,trail:0,attractT:0};
 const NRP=8, RIP=[]; for(let i=0;i<NRP;i++)RIP.push({x:0,y:0,z:1,amp:0,age:9,k:6,on:false});
 function jRipple(x,y,z,amp,k){ let o=RIP[0]; for(const r of RIP){ if(!r.on){o=r;break;} if(r.age>o.age)o=r; } const l=Math.hypot(x,y,z)||1; o.x=x/l; o.y=y/l; o.z=z/l; o.amp=amp; o.k=k; o.age=0; o.on=true; }
@@ -297,21 +294,22 @@ function updateJelly(dt,t,beatEnv,curv,fever){ const tier=tierOf(); const el=1+0
  J.tremble=J.charge>0.001?0.35+1.0*J.charge+(G.hush?0.6:0):J.tremble*Math.exp(-dt*6);
  J.starAmp*=Math.exp(-dt*2.2); J.starSpin+=dt*3;
  for(const R of RIP){ if(!R.on)continue; R.age+=dt; if(R.age>2.2)R.on=false; }
+ // eyes
+ J.squintT-=dt; J.wideT-=dt; if(t>J.blinkAt){ J.blinkT=0.13; J.blinkAt=t+rand(2.2,5.5); } J.blinkT-=dt;
+ let et=1; if(J.wideT>0||J.charge>0.6)et=1.35; if(J.squintT>0)et=0.3; if(J.blinkT>0)et=0.08; if(G.state==='over')et=0.25; J.eye+=(et-J.eye)*(1-Math.exp(-dt*22));
  // deform
  const st=1+J.s, ff=1+J.f, isf=1/Math.sqrt(ff); const sy=st*isf, sx=isf/Math.sqrt(st), sz=ff/Math.sqrt(st); J.sx=sx; J.sy=sy; J.sz=sz;
  const A=jPos.array, sh=J.lean*0.3;
  for(let i=0;i<NV;i++){ const nx=jBase[3*i],ny=jBase[3*i+1],nz=jBase[3*i+2]; const r=radiusAt(nx,ny,nz,t,i); const y=ny*r*sy; A[3*i]=nx*r*sx+y*sh; A[3*i+1]=y; A[3*i+2]=nz*r*sz; }
  jPos.needsUpdate=true; jGeo.computeVertexNormals();
+ for(let e=0;e<2;e++){ const d=EYED[e]; const r=radiusAt(d.x,d.y,d.z,t,e)*1.0; const y=d.y*r*sy; dummy.position.set(d.x*r*sx+y*sh,y,d.z*r*sz-0.02); dummy.scale.set(0.085,0.11*J.eye,0.05); dummy.updateMatrix(); eyes.setMatrixAt(e,dummy.matrix);
+  const gs=J.eye>0.35?0.026:0; dummy.position.x+=0.025; dummy.position.y+=0.035*J.eye; dummy.position.z+=0.05; dummy.scale.set(gs,gs,gs); dummy.updateMatrix(); glints.setMatrixAt(e,dummy.matrix); }
+ eyes.instanceMatrix.needsUpdate=true; glints.instanceMatrix.needsUpdate=true;
  const bob=0.07*Math.sin(t*2.1)+0.04*beatEnv; jellyG.position.set(J.lean*0.35,JY+bob,-ZONE+J.z); jellyG.rotation.set(-J.f*0.5,0,J.lean*0.45); jellyG.scale.setScalar(JS*Math.max(0.3,J.g));
  // colors
  jU.uA.value.copy(JA).lerp(LAVDIM,0.5*G.dim); jU.uB.value.copy(JB); col.copy(JC).lerp(ROSE,clamp(J.heat*1.2+J.inflate*0.6,0,1)); if(J.charge>0)col.lerp(PAL[0].a,J.charge*0.5); jU.uCore.value.copy(col);
  jU.uT.value=t; jU.uGlow.value=J.glow; jU.uDim.value=G.dim; jU.uIri.value=0.7+0.1*tier;
- coreSpr.material.color.copy(col).multiplyScalar(clamp(0.22+0.25*J.glow,0,0.7)); const cs=0.75+0.35*J.glow+0.08*beatEnv; coreSpr.scale.set(cs,cs,1); coreSpr.position.set(0.0,-0.05+0.02*Math.sin(t*3),0);
- J.haloKick=(J.haloKick||0)*Math.exp(-dt*6); J.haloSpin=(J.haloSpin||0)+dt*(1.4+1.3*tier+(fever?2.5:0)+5*J.haloKick+3*J.charge); J.prec=(J.prec||0)+dt*(0.35+0.25*tier);
- halo.rotation.set(1.2+0.18*Math.sin(t*0.9)-0.06*tier-0.3*J.charge,J.prec,J.haloSpin); const hs=1+0.12*J.haloKick+0.04*beatEnv-0.18*J.charge; halo.scale.set(hs,hs,hs);
- halo.material.color.copy(JB).lerp(WHITE,0.35).multiplyScalar(clamp(0.55+0.12*tier+0.6*J.haloKick+(fever?0.4:0),0,1.6));
- const ck=0.55+0.18*tier+0.5*beatEnv*(0.6+0.1*tier)+0.8*J.inflate+0.9*J.charge+0.6*J.heat+(fever?0.5:0); coreU.uK.value=Math.min(1.5,ck*0.62); coreU.uT.value=t; coreU.uC.value.copy(col);
- const ps=(0.85+0.12*tier+0.18*beatEnv+0.5*J.inflate+0.15*J.heat)*(1-0.25*J.charge)*(1-0.3*J.deflate); plasma.scale.set(ps*(1+J.charge*0.08*Math.sin(t*60)),ps,ps); plasma.rotation.y+=dt*(0.7+0.5*tier+4*J.heat); plasma.rotation.x+=dt*0.4;
+ coreSpr.material.color.copy(col).multiplyScalar(clamp(0.3+0.35*J.glow,0,0.95)); const cs=0.75+0.35*J.glow+0.08*beatEnv; coreSpr.scale.set(cs,cs,1); coreSpr.position.set(0.0,-0.05+0.02*Math.sin(t*3),0);
 }
 
 // ================= GATES =================
